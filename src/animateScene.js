@@ -24,6 +24,12 @@ import { buildGrua } from './buildGrua.js';
 //SHIP
 import { buildShip} from '../models_code/buildTieFighter.js';
 
+//TEXTURES
+
+import * as texture_uv from '../models_code/TIE-Fighter-Construction-Facility/texture_uv.js'
+import * as normal_texture_uv from '../models_code/TIE-Fighter-Construction-Facility/normal_texture_uv.js'
+
+
 //camaras
 import { CAMERA } from './cameras.js';
 
@@ -47,19 +53,38 @@ export class AnimateScene {
         //DOOR
         const door_depth = side_length;
         const door_geometry = buildBox(door_depth,0.1,door_depth,100,100);
-        const door_material = new THREE.MeshBasicMaterial({color: 0x111111, side: THREE.DoubleSide});
+
+        const doorTexture = texture_uv.piso.clone();
+        const doorTextureNormal = normal_texture_uv.piso.clone();
+        doorTexture.repeat.set(0.5,0.27);
+        doorTextureNormal.repeat.set(0.5,0.27);
+        const door_material = new THREE.MeshStandardMaterial({
+            map: doorTexture,
+            normalMap: doorTextureNormal,
+            normalScale: new THREE.Vector2(0.5, 0.5),
+            metalness: 0.7,
+            roughness: 0.1, 
+            side: THREE.DoubleSide
+        });
+
         const door = new THREE.Mesh(door_geometry,door_material);
         door.translateY(-0.1);
 
         //CONTAINER
-        const container_geometry = buildBoxWithoutRoof(side_length,HANGAR_measures.TOTAL_HEIGHT/4,side_length,120,120);
-        const container_material = new THREE.MeshBasicMaterial({color: 0x111177, side: THREE.DoubleSide});
+        const container_geometry = buildBoxWithoutRoof(side_length,HANGAR_measures.TOTAL_HEIGHT/2,side_length,120,120);
+        const container_material = new THREE.MeshStandardMaterial({
+            map: texture_uv.pared,
+            side: THREE.DoubleSide
+        });
         const container = new THREE.Mesh(container_geometry,container_material);
-        container.translateY(-HANGAR_measures.TOTAL_HEIGHT/8);
+        container.translateY(-HANGAR_measures.TOTAL_HEIGHT/4 - 0.001);
 
         //PISTON
         const piston_geometry = buildBox(side_length/2,0.1,side_length/2,120,120);
-        const piston_material = new THREE.MeshBasicMaterial({color: 0x441111, side: THREE.DoubleSide});
+        const piston_material = new THREE.MeshStandardMaterial({
+            map:texture_uv.pared,
+            side: THREE.DoubleSide
+        });
         const piston = new THREE.Mesh(piston_geometry,piston_material);
         piston.translateY(-(HANGAR_measures.TOTAL_HEIGHT/4 - 0.1));
 
@@ -101,6 +126,7 @@ export class AnimateScene {
         //GRUA
         const GRUA = buildGrua();
 
+        const base_top = GRUA.getObjectByName("base");
         const first_axis = GRUA.getObjectByName("first_axis");
         const second_axis = GRUA.getObjectByName("second_axis");
         const third_axis = GRUA.getObjectByName("third_axis");
@@ -110,11 +136,31 @@ export class AnimateScene {
         GRUA.translateX(-side_length);
         GRUA.translateY(-(HANGAR_measures.TOTAL_HEIGHT/4));
 
-        
+        base_top.rotateY(-Math.PI/16);
         first_axis.rotateZ(-Math.PI/2.5);
         second_axis.rotateZ(-Math.PI/2);
         wrist.rotateY(Math.PI/2)
         
+        //RIEL GRUA
+        const rail_radius = 0.1;
+        const rail_geometry = buildCilinder(rail_radius,side_length,60,60);
+
+        const rail_material = new THREE.MeshStandardMaterial({
+            metalness: 1,
+            roughness: 0.3,
+            color: 0xffffff,
+            side: THREE.DoubleSide
+        });
+
+        const rail = new THREE.Mesh(rail_geometry,rail_material);
+
+        rail.rotateZ(Math.PI/2);
+        rail.translateY(0); // Sin desplazamiento local
+
+        rail.position.y = -HANGAR_measures.TOTAL_HEIGHT/4 - 0.6;
+
+        plataform_grua.add(rail);
+        this.rail = rail;
         
 
         //SCENE
@@ -152,12 +198,12 @@ export class AnimateScene {
         this.anclaje_terminado = false;
     }
 
-    animate(delta) {
+animate(delta) {
         //El tiempo de la animacion lo recibe del timer de main
         let this_animation_time,total_animation_time=0;
 
-        
         //GRUA
+        const base_top = this.grua.getObjectByName("base");
         const first_axis = this.grua.getObjectByName("first_axis");
         const second_axis = this.grua.getObjectByName("second_axis");
         const third_axis = this.grua.getObjectByName("third_axis");
@@ -201,6 +247,7 @@ export class AnimateScene {
         if((time = stepTime(total_animation_time, this_animation_time)) > 0){
             const speed = (HANGAR_measures.TOTAL_HEIGHT/6 + TIE_measures.TOTAL_HEIGHT / 2) / this_animation_time;
             this.grua.translateY(speed * time );
+            this.rail.translateX(speed * time );
         }
         total_animation_time+=this_animation_time;
 
@@ -217,8 +264,8 @@ export class AnimateScene {
         //gira la base
         this_animation_time = 2;
         if((time = stepTime(total_animation_time, this_animation_time)) > 0){
-            const speed = (-Math.PI/2) / this_animation_time;
-            this.grua.rotateY(speed * time);
+            const speed = (Math.PI) / this_animation_time;
+            base_top.rotateY(- (speed/2 * time - speed/16 * time) );
         }
         total_animation_time+=this_animation_time;
         
@@ -232,7 +279,7 @@ export class AnimateScene {
         this_animation_time = 2;
         if((time = stepTime(total_animation_time, this_animation_time)) > 0){
             const speed = (2 * this.side_length) / this_animation_time;
-            this.grua.translateZ(- speed * time );
+            this.grua.translateX(speed * time );
         }
         total_animation_time+=this_animation_time;
 
@@ -316,7 +363,7 @@ export class AnimateScene {
         this_animation_time = 2;
         if((time = stepTime(total_animation_time, this_animation_time)) > 0){
             const speed = (3 * this.side_length) / this_animation_time;
-            this.grua.translateZ(speed * time );
+            this.grua.translateX(- speed * time );
         }
         total_animation_time+=this_animation_time;
 
@@ -335,7 +382,7 @@ export class AnimateScene {
         this_animation_time = 0.5
         if((time = stepTime(total_animation_time, this_animation_time)) > 0){
             const speed = (Math.PI) / this_animation_time;
-            this.grua.rotateY(-speed/60 * time);
+            base_top.rotateY(-speed/60 * time);
         }
         total_animation_time+=this_animation_time;
 
@@ -369,7 +416,7 @@ export class AnimateScene {
         this_animation_time = 0.1;
         if((time = stepTime(total_animation_time, this_animation_time)) > 0){
             const speed = (Math.PI) / this_animation_time;
-            this.grua.rotateY(speed/60 * time);
+            base_top.rotateY(speed/60 * time);
         }
         total_animation_time+=this_animation_time;
         
@@ -401,7 +448,7 @@ export class AnimateScene {
         if((time = stepTime(total_animation_time, this_animation_time)) > 0){
             const speed = (Math.PI) / this_animation_time;
             first_axis.rotateZ(speed/100 * time );
-            this.grua.rotateY(-speed/25 * time);
+            base_top.rotateY(-speed/25 * time);
         }
         total_animation_time+=this_animation_time;
 
@@ -417,7 +464,7 @@ export class AnimateScene {
             third_axis.rotateX(speed/2 * time);
             wrist.rotateY(-speed/2 * time);
 
-            this.grua.rotateY(speed/25 * time);
+            base_top.rotateY(speed/25 * time);
         }
         total_animation_time+=this_animation_time;
 
@@ -432,7 +479,7 @@ export class AnimateScene {
         this_animation_time = 2;
         if((time = stepTime(total_animation_time, this_animation_time)) > 0){
             const speed = -(3 * this.side_length) / this_animation_time;
-            this.grua.translateZ(speed * time );
+            this.grua.translateX(- speed * time );
         }
         //sube el ala
         if((time = stepTime(total_animation_time, this_animation_time)) > 0){
@@ -518,7 +565,7 @@ export class AnimateScene {
         this_animation_time = 2;
         if((time = stepTime(total_animation_time, this_animation_time)) > 0){
             const speed = (this.side_length - TIE_measures.WINGS_FRAME_DIAMETER) / this_animation_time;
-            this.grua.translateZ(speed * time );
+            this.grua.translateX(- speed * time );
         }
         total_animation_time+=this_animation_time;
 
@@ -538,7 +585,7 @@ export class AnimateScene {
         this_animation_time = 0.5;
         if((time = stepTime(total_animation_time, this_animation_time)) > 0){
             const speed = (Math.PI) / this_animation_time;
-            this.grua.rotateY(speed/60 * time);
+            base_top.rotateY(speed/60 * time);
         }
         total_animation_time+=this_animation_time;
 
@@ -572,7 +619,7 @@ export class AnimateScene {
         this_animation_time = 0.1;
         if((time = stepTime(total_animation_time, this_animation_time)) > 0){
             const speed = (Math.PI) / this_animation_time;
-            this.grua.rotateY(-speed/60 * time);
+            base_top.rotateY(-speed/60 * time);
         }
         total_animation_time+=this_animation_time;
 
@@ -602,7 +649,7 @@ export class AnimateScene {
         if((time = stepTime(total_animation_time, this_animation_time)) > 0){
             const speed = (Math.PI) / this_animation_time;
             first_axis.rotateZ(speed/120 * time);
-            this.grua.rotateY(speed/25 * time);
+            base_top.rotateY(speed/25 * time);
         }
         total_animation_time+=this_animation_time;
 
@@ -619,7 +666,7 @@ export class AnimateScene {
             third_axis.rotateX(-speed/2 * time);
             wrist.rotateY(speed/2 * time);
 
-                this.grua.rotateY(-speed/25 * time);
+                base_top.rotateY(-speed/25 * time);
         }
         total_animation_time+=this_animation_time;  
 
@@ -634,15 +681,15 @@ export class AnimateScene {
         this_animation_time = 2;
         if((time = stepTime(total_animation_time, this_animation_time)) > 0){
             const speed = (this.side_length + TIE_measures.WINGS_FRAME_DIAMETER/2) / this_animation_time;
-            this.grua.translateZ(speed * time);
+            this.grua.translateX(- speed * time);
         }
         total_animation_time+=this_animation_time;
 
         //gira la base
         this_animation_time = 2;
         if((time = stepTime(total_animation_time, this_animation_time)) > 0){
-            const speed = (Math.PI/2) / this_animation_time;
-            this.grua.rotateY(speed * time);
+            const speed =  Math.PI / this_animation_time;
+            base_top.rotateY(speed/2 * time - speed/16 * time);
         }
         total_animation_time+=this_animation_time;
 
@@ -668,6 +715,7 @@ export class AnimateScene {
             const speed = (HANGAR_measures.TOTAL_HEIGHT/6 + TIE_measures.TOTAL_HEIGHT/2) / this_animation_time;
             this.grua.translateY(-speed * time);
             this.piston.translateY(-speed * time);
+            this.rail.translateX(-speed * time );
         }
         total_animation_time+=this_animation_time;
 
@@ -855,5 +903,20 @@ function buildBoxWithoutRoof(width, height, depth, widthSegments, heightSegments
     return BufferGeometryUtils.mergeGeometries(
         [face1, face2, face3, face4, face6],
         false
+    );
+}
+
+
+function buildCilinder(radius, height, radialSegments, heightSegments){
+    return new ParametricGeometry(
+        function(u,v,target){
+            const phi = Math.PI * 2 * u;
+
+            const x = Math.cos(phi) * radius;
+            const y = (v-0.5) * height;
+            const z = Math.sin(phi) * radius;
+
+            target.set(x,y,z);
+        },radialSegments,heightSegments
     );
 }

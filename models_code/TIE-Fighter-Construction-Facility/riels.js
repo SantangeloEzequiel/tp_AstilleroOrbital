@@ -113,7 +113,8 @@ export function buildRiels(Segments){
     //RIEL
     const riel_geometry = buildRiel(side_length,espesor,sideSegments,espesorSegments);
     const material_riel = new THREE.MeshStandardMaterial({
-        color:0x777777,
+        color:0x202025,
+        metalness:1,
         side: THREE.DoubleSide});
     const riel_unit = new THREE.Mesh(riel_geometry,material_riel);
     riel_unit.scale.x = 2;

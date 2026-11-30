@@ -2,6 +2,9 @@ import { ParametricGeometry } from 'three/examples/jsm/Addons.js';
 import * as THREE from 'three';
 import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js';
 
+//texturas
+import * as texture_uv from './grua_texture_uv.js';
+
 
 
 export function buildGrua(){
@@ -16,10 +19,53 @@ export function buildGrua(){
     const joint_height = 0.2;
 
     //BASE
-    const base_radius=1, base_heigth=1;
+    const base_radius = 1, base_heigth = 0.5;
+
     const base_geometry = buildCilinder(base_radius,base_heigth,60,60);
-    const base_material = new THREE.MeshBasicMaterial({color: 0x991111, side: THREE.DoubleSide});
+
+    const baseTexture = texture_uv.partesMecanicas.clone();
+    baseTexture.repeat.set(1, 1);
+
+    const base_material = new THREE.MeshStandardMaterial({
+        map: baseTexture,
+        side: THREE.DoubleSide
+    });
+
+    //BASE SUPERIOR
     const base = new THREE.Mesh(base_geometry,base_material);
+
+    //BASE INFERIOR
+    const baseBottom = new THREE.Mesh(base_geometry,base_material);
+
+    base.translateY(base_heigth/2);
+    baseBottom.translateY(-base_heigth/2);
+
+    //JOINT MATERIAL
+    const jointMaterial = new THREE.MeshStandardMaterial({
+        metalness: 1,
+        roughness: 0.6,
+        color: 0xffffff,
+        envMapIntensity: 1.5,
+        side: THREE.DoubleSide
+    });
+
+    //JOINT SUPERIOR
+    const top_joint_geometry = buildJoint( joint_height*2, eslabon_side_length, espesor, eslabon_side_length/2, 8,8);
+
+    const top_joint = new THREE.Mesh(
+        top_joint_geometry,jointMaterial
+    );
+
+    top_joint.translateY(base_heigth/2 + joint_height);
+
+    //JOINT INFERIOR
+    const rail_radius = 0.1;
+
+    const bottom_joint_geometry = buildJoint( joint_height, eslabon_side_length, espesor, 2 * rail_radius + espesor, 8,8);
+
+    const bottom_joint = new THREE.Mesh(bottom_joint_geometry,jointMaterial);
+
+    bottom_joint.translateY(-base_heigth/2 - joint_height/2);
 
     //FIRST ESLABON
     const firstEslabon_height= 3;
@@ -38,7 +84,13 @@ export function buildGrua(){
     //WRIST 
     const wrist_radius=0.4, wrist_heigth=0.1;
     const wrist_geometry = buildCilinder(wrist_radius,wrist_heigth,60,60);
-    const wrist_material = new THREE.MeshBasicMaterial({color: 0x991111, side: THREE.DoubleSide});
+    
+    const wirstTexture = texture_uv.partesMecanicas.clone();
+    wirstTexture.repeat.set(2, 1);
+    const wrist_material = new THREE.MeshStandardMaterial({
+        map: wirstTexture,
+        side: THREE.DoubleSide
+    });
     const wrist = new THREE.Mesh(wrist_geometry,wrist_material);
     
     //HAND
@@ -47,8 +99,12 @@ export function buildGrua(){
     //GROUPING
 
     GRUA.add(base);
-    
+    GRUA.add(baseBottom);
+
     base.add(first_axis);
+    base.add(top_joint);
+    baseBottom.add(bottom_joint);
+
     first_axis.translateY(base_heigth/2 + joint_height*2);
 
     first_axis.add(firstEslabon);
@@ -66,6 +122,8 @@ export function buildGrua(){
     wrist.add(hand);
     hand.translateY(wrist_heigth/2);
     
+    base.name = "base";
+    baseBottom.name = "baseBottom";
     first_axis.name = "first_axis";
     second_axis.name = "second_axis";
     third_axis.name = "third_axis";
@@ -78,12 +136,19 @@ function buildEslabon(height, width, espesor, joint_height, heightSegments, widt
     const eslabon = new THREE.Group();
 
     const jointMaterial = new THREE.MeshStandardMaterial({
-        color: 0x888888,
+        metalness: 1,
+        roughness: 0.6,
+        color: 0xffffff,
+        envMapIntensity: 1.5,
         side: THREE.DoubleSide
     });
 
+    
+    const armTexture = texture_uv.partesMecanicas.clone();
+    armTexture.repeat.set(1, 1);
     const armMaterial = new THREE.MeshStandardMaterial({
-        color: 0x888888,
+        map:armTexture,
+        metalness:0.7,
         side: THREE.DoubleSide
     });
 
@@ -270,15 +335,34 @@ function buildSphere(radius,radialSegments,widthSegments){
 
 
 function buildCircle(radius,radialSegments,heightSegments){
-    return new ParametricGeometry(
+    const geometry = new ParametricGeometry(
         function(u,v,target){
             const phi = Math.PI * 2 * u;
-            const thita = Math.PI * v;
 
             const x = Math.cos(phi) * radius * v;
             const z = Math.sin(phi) * radius * v;
             target.set(x,0,z);
         },radialSegments,heightSegments);
+
+    // UV cartesiano
+    const position = geometry.attributes.position;
+    const uv = geometry.attributes.uv;
+
+    for (let i = 0; i < position.count; i++) {
+
+        const x = position.getX(i);
+        const z = position.getZ(i);
+
+        uv.setXY(
+            i,
+            x / (2 * radius) + 0.5,
+            z / (2 * radius) + 0.5
+        );
+    }
+
+    uv.needsUpdate = true;
+
+    return geometry;
 }
 
 
@@ -317,7 +401,9 @@ function buildHand(length, espesor, lengthSegments, espesorSegments) {
     const hand = new THREE.Group();
 
     const material = new THREE.MeshStandardMaterial({
-        color: 0x888888,
+        metalness:1,
+        roughness: 0.6,
+        color: 0xffffff,
         side: THREE.DoubleSide
     });
 

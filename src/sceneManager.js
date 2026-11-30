@@ -34,10 +34,10 @@ export class SceneManager {
 		scene.add(this.ambientLight);
 
 		const grid = new THREE.GridHelper(10, 10);
-		scene.add(grid);
+		//scene.add(grid);
 
 		const axes = new THREE.AxesHelper(3);
-		scene.add(axes);
+		//scene.add(axes);
 
 		//CAMERAS
 		this.cameras[CAMERA.HANGAR].position.set(0,HANGAR_measures.TOTAL_HEIGHT/2,-HANGAR_measures.TOTAL_DEPTH/2);
