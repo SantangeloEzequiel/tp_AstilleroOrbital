@@ -28,9 +28,9 @@ export class SceneManager {
 		const light = new THREE.DirectionalLight(0xffffff, 1);
 
 		light.position.set(1, 1, 1);
-		scene.add(light);
+		//scene.add(light);
 
-		this.ambientLight = new THREE.AmbientLight(0xffffff,0.5);
+		this.ambientLight = new THREE.AmbientLight(0xffffff,0.3);
 		scene.add(this.ambientLight);
 
 		const grid = new THREE.GridHelper(10, 10);
@@ -56,7 +56,7 @@ export class SceneManager {
 
 		    const sphere_background = new THREE.SphereGeometry(1000, 60, 60);
 		
-		    const material = new THREE.MeshBasicMaterial({
+		    const material = new THREE.MeshStandardMaterial({
 		        map: texture,
 		        side: THREE.BackSide
 		    });
@@ -67,7 +67,7 @@ export class SceneManager {
 
 		//PLANETA
 
-		 const sphere_planet = new THREE.SphereGeometry(300, 64, 64);
+		 const sphere_planet = new THREE.SphereGeometry(300, 32, 32);
 		 
 		const planet_texture = new THREE.TextureLoader().load(planetTexture);
 
@@ -94,12 +94,13 @@ export class SceneManager {
 		scene.add(hangar);
 		hangar.translateY(HANGAR_measures.TOTAL_HEIGHT/2);
 
+		
 
 		//SHIP
 		/*const ship = buildShip(1,0)
 		scene.add(ship);
 		ship.translateY(3);*/
-		
+	
 	}
 
 	moveShip(keys) {

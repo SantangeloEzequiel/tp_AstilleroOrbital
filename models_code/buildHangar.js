@@ -16,25 +16,32 @@ import {buildShip} from './buildTieFighter.js';
 export function buildHangar(){
 
     //LUCES
-        const point_light = new THREE.PointLight(
-         0xffffff, // color
-         20,        // intensidad
-         measures.TOTAL_WIDTH/2,       // distancia máxima
-         1        // decaimiento
-         );
+    const point_light = new THREE.PointLight(
+        0xffffff,               // Color
+        20,                     // Intensidad
+        measures.TOTAL_WIDTH/2, // Distancia máxima
+        1                       // Decaimiento
+    );
+
+    // SOMBRAS
+    point_light.castShadow = true;
+    point_light.shadow.mapSize.set(512, 512);
+    point_light.shadow.radius = 2;
+    point_light.shadow.bias = -0.0001;
+    point_light.shadow.normalBias = 0.02;
     
-        point_light.position.set(0, -0.1, 0);
+    point_light.position.set(0, -0.1, 0);
 
     const hangar = new THREE.Group();
 
     const spacing = measures.TOTAL_DEPTH / measures.TOP_RIELS_NUMBER;
 
     //estructura
-    const structure = buildStructure(60,60);
+    const structure = buildStructure(1,1);
     hangar.add(structure);
 
     //soportes
-    const suport = buildRielsSupport(30);
+    const suport = buildRielsSupport(1);
 
     const suport_separation = TIE_measures.FUSELAGE_LENGTH;
 
@@ -47,7 +54,7 @@ export function buildHangar(){
     //rieles
     for(let i = 0; i < measures.TOP_RIELS_NUMBER; i++){
 
-        const riel = buildRiels(30);
+        const riel = buildRiels(1);
 
         const depth = -measures.TOTAL_DEPTH/2
                       + (i + 0.5) * spacing;
@@ -105,7 +112,7 @@ export function buildHangar(){
     //columnas
     for(let i = 0; i < measures.LATERAL_COLUMNS_PER_SIDE; i++){
 
-        const column = buildColumns(30);
+        const column = buildColumns(1);
 
         const depth = -measures.TOTAL_DEPTH/2 + (i + 1) * spacing;
 
@@ -118,9 +125,10 @@ export function buildHangar(){
 
         //luces
         const ligth = point_light.clone();
-        ligth.position.x+= measures.COLUMNS_SIDE/2 + 0.01;
+        ligth.position.x += measures.COLUMNS_SIDE/2 + 0.01;
         const light_clone = ligth.clone();
         light_clone.position.x+= measures.COLUMNS_SIDE + 0.01;
+        ligth.position.x += measures.COLUMNS_SIDE;
         if(i % 4 === 0){
             column.add(ligth);
             column_clone.add(light_clone);

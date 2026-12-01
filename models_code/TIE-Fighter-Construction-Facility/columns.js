@@ -105,6 +105,8 @@ export function buildColumns(Segments){
         map: texture_uv.columnaBase,
         side: THREE.DoubleSide});
     const base = new THREE.Mesh(base_geometry,material_base);
+    //base.receiveShadow = true;
+    //base.castShadow = true;
 
     //SECOND BASE
     const second_base_geometry = buildRectangulePiramid(pylon_length/2,side_length-0.1,proportion_pylon_height*pylon_height,widthSegments,depthSegments);
@@ -112,13 +114,17 @@ export function buildColumns(Segments){
         map: texture_uv.columnaBase,
         side: THREE.DoubleSide});
     const second_base = new THREE.Mesh(second_base_geometry,material_second_base);
+    //second_base.receiveShadow = true;
+    //second_base.castShadow = false;
+
     //PILAR
     const pilar_geometry = buildSemiBox(side_length+0.1,side_length+0.1,total_height,widthSegments,heightSegments);
     const material_pilar = new THREE.MeshStandardMaterial({
         map: texture_uv.columnaCuerpo,
         side: THREE.DoubleSide});
     const pilar = new THREE.Mesh(pilar_geometry,material_pilar);
-
+    pilar.receiveShadow = false;
+    pilar.castShadow = false; 
     //LiGTH
     const ligth_geometry = buildPlane(side_length/4,side_length/2,1,1);
     const material_ligth = new THREE.MeshStandardMaterial({
@@ -132,7 +138,7 @@ export function buildColumns(Segments){
     const light = new THREE.Mesh(ligth_geometry,material_ligth);
     light.rotateZ(-Math.PI/2);
     light.rotateY(-Math.PI/2);
-    light.translateY((side_length/2 + 0.1));
+    light.translateY((side_length/2 + 0.06));
     
     
     

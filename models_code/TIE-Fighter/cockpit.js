@@ -60,36 +60,31 @@ function buildPlaneRing(diameterExt,diameterInt,radialSegments,widthSegments){
     return geometry;
 }
 
-function buildHexagon(vertex,frameWidth,widthSegments,heightSegments){
+function buildHexagon(vertex,frameWidth){
+
     const geometry = new ParametricGeometry(
-        function (u,v,target){
-            let current = Math.floor(6*u);
-            if(current == 6)
-                current = 5;
-            let next = current+1;
-            if(next == 6)
-                next = 0;
+        function(u,v,target){
 
-            const t = (6 * u - current) * 1.15;
+            let current = Math.min(Math.floor(6*u),5);
+            let next = (current+1)%6;
 
-            //A y B
+            const t = 6*u-current;
+
             const A = vertex[current];
             const B = vertex[next];
-            //normales
-            const dx =  B.x - A.x;
-            const dy =  B.y - A.y;
 
-            const nx =   dy /(Math.sqrt(dx * dx + dy * dy));
-            const ny = - dx /(Math.sqrt(dx * dx + dy * dy));
-            
-            //positions
-            const x = A.x + dx * t + frameWidth * (v-0.5) * nx;
-            const y = A.y + dy * t + frameWidth * (v-0.5) * ny;
+            const radius = A.length();
+
+            const factor = 1 + (v-0.5) * frameWidth / (radius*Math.cos(Math.PI/6));
+
+            const x = (A.x+(B.x-A.x)*t)*factor;
+            const y = (A.y+(B.y-A.y)*t)*factor;
 
             target.set(x,y,0);
-        },widthSegments,heightSegments
-    )
-    //uv
+
+        },6,1
+    );
+
     return geometry;
 }
 
@@ -122,7 +117,7 @@ function buildHexagonalArms(vertexExt,vertexInt,frameWidth,length,widthSegments,
         );
 }
 
-function buildHexagonWithArms(diameterExt,proportionDiameterInt,frameDiameter,length,radialSegments,widthSegments){
+function buildHexagonWithArms(diameterExt,proportionDiameterInt,frameDiameter,length){
     //los siguientes exagonos son concentricos e inscriptos a la circunsferencia de tal diametro
     //entonces las lineas seran las uniones de los verticies, en orden
     const diameterInt = proportionDiameterInt * diameterExt;
@@ -143,8 +138,8 @@ function buildHexagonWithArms(diameterExt,proportionDiameterInt,frameDiameter,le
         new THREE.Vector2( diameterInt/2 ,-diameterInt*Math.sqrt(3)/2)
     ];
 
-    const hexagon = buildHexagon(vertex_hexagon_int,frameDiameter,radialSegments/2,widthSegments/2);
-    const hexagonal_arms = buildHexagonalArms(vertex_hexagon_ext,vertex_hexagon_int,frameDiameter,length,radialSegments/2,widthSegments/2);
+    const hexagon = buildHexagon(vertex_hexagon_int,frameDiameter);
+    const hexagonal_arms = buildHexagonalArms(vertex_hexagon_ext,vertex_hexagon_int,frameDiameter,length,1,1);
     hexagon.translate(0,0,length)
     return BufferGeometryUtils.mergeGeometries(
             [hexagon,hexagonal_arms],
@@ -158,7 +153,7 @@ function buildWindowFrameGeometry(diameter,proportionSphere,proportionCircle,fra
         radialSegments/2,widthSegments/2);
 
     //La mitad del circulo es el hexagono, y la mitad exterior las lineas
-    const hexagon_with_hexagonal_arms = buildHexagonWithArms(diameter_int,1/2,frameWidth,diameter/2,radialSegments/2,widthSegments/2);
+    const hexagon_with_hexagonal_arms = buildHexagonWithArms(diameter_int,1/2,frameWidth,diameter/2);
     
     return BufferGeometryUtils.mergeGeometries(
             [plane_ring,hexagon_with_hexagonal_arms],
@@ -171,8 +166,8 @@ function buildWindowFrameGeometry(diameter,proportionSphere,proportionCircle,fra
 //******************* */ 
 export function createTieCockpit() {
     //GLASS
-    const sphere = buildSphere(DIAMETER_COCKPIT,120,120);
-    const material_glass = new THREE.MeshPhysicalMaterial({
+    const sphere = buildSphere(DIAMETER_COCKPIT,6,6);
+    const material_glass = new THREE.MeshStandardMaterial({
     color: 0x111155,
     metalness: 0,
     roughness: 0.05,
@@ -185,8 +180,8 @@ export function createTieCockpit() {
     const glass = new THREE.Mesh(sphere,material_glass);
 
     //WINDOW FRAME
-    const window_frame_geometry = buildWindowFrameGeometry(DIAMETER_COCKPIT,3/4,3/4,FRAME_WIDTH,120,120);
-    const material_window_frame = new THREE.MeshBasicMaterial({ 
+    const window_frame_geometry = buildWindowFrameGeometry(DIAMETER_COCKPIT,3/4,3/4,FRAME_WIDTH,32,32);
+    const material_window_frame = new THREE.MeshStandardMaterial({ 
     color: 0x303236,
     metalness: 0.75,
     roughness: 0.55,

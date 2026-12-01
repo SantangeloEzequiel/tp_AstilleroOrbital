@@ -21,7 +21,7 @@ export function buildGrua(){
     //BASE
     const base_radius = 1, base_heigth = 0.5;
 
-    const base_geometry = buildCilinder(base_radius,base_heigth,60,60);
+    const base_geometry = buildCilinder(base_radius,base_heigth,60,2);
 
     const baseTexture = texture_uv.partesMecanicas.clone();
     baseTexture.repeat.set(1, 1);
@@ -69,21 +69,21 @@ export function buildGrua(){
 
     //FIRST ESLABON
     const firstEslabon_height= 3;
-    const firstEslabon = buildEslabon(firstEslabon_height,eslabon_side_length,espesor,joint_height,60,60);
+    const firstEslabon = buildEslabon(firstEslabon_height,eslabon_side_length,espesor,joint_height,1,1);
     
     //SECOND ESLABON
     const secondEslabon_height= 2.1;
-    const secondEslabon = buildEslabon(secondEslabon_height,eslabon_side_length,espesor,joint_height,60,60);
+    const secondEslabon = buildEslabon(secondEslabon_height,eslabon_side_length,espesor,joint_height,1,1);
     secondEslabon.children.at(-1).rotateY(THREE.MathUtils.degToRad(90));
 
     //third ESLABON
     const thirdEslabon_height= 1;
-    const thirdEslabon = buildEslabon(thirdEslabon_height,eslabon_side_length,espesor,joint_height,60,60);
+    const thirdEslabon = buildEslabon(thirdEslabon_height,eslabon_side_length,espesor,joint_height,1,1);
     thirdEslabon.children.at(0).rotateY(THREE.MathUtils.degToRad(90));
 
     //WRIST 
     const wrist_radius=0.4, wrist_heigth=0.1;
-    const wrist_geometry = buildCilinder(wrist_radius,wrist_heigth,60,60);
+    const wrist_geometry = buildCilinder(wrist_radius,wrist_heigth,60,2);
     
     const wirstTexture = texture_uv.partesMecanicas.clone();
     wirstTexture.repeat.set(2, 1);
@@ -94,7 +94,7 @@ export function buildGrua(){
     const wrist = new THREE.Mesh(wrist_geometry,wrist_material);
     
     //HAND
-    const hand = buildHand(1,0.1,160,160);
+    const hand = buildHand(1,0.1,1,1);
 
     //GROUPING
 
@@ -186,8 +186,8 @@ function buildEslabon(height, width, espesor, joint_height, heightSegments, widt
 
 //build joint;
 function buildJoint(height,width,espesor,separation,heightSegments,widthSegments){
-    const face1 = buildBox(width,height,espesor,Math.round(heightSegments/2),Math.round(widthSegments/2));
-    const face2 = buildBox(width,height,espesor,Math.round(heightSegments/2),Math.round(widthSegments/2));
+    const face1 = buildBox(width,height,espesor,1,1);
+    const face2 = buildBox(width,height,espesor,1,1);
 
     face1.translate(0,0,separation/2);
     face2.translate(0,0,-separation/2);
@@ -420,7 +420,7 @@ function buildHand(length, espesor, lengthSegments, espesorSegments) {
         const finger = new THREE.Group();
 
         // PRIMER TRAMO
-        const first_geometry = buildBox( width,segmentLength, espesor, espesorSegments, lengthSegments, espesorSegments);
+        const first_geometry = buildBox( width,segmentLength, espesor, espesorSegments, 1, 1);
 
         const first = new THREE.Mesh(first_geometry, material);
         first.position.y = segmentLength / 2;
@@ -428,7 +428,7 @@ function buildHand(length, espesor, lengthSegments, espesorSegments) {
         finger.add(first);
 
         // SEGUNDO TRAMO
-        const second_geometry = buildBox( width, segmentLength, espesor, espesorSegments, lengthSegments, espesorSegments);
+        const second_geometry = buildBox( width, segmentLength, espesor, espesorSegments, 1, 1);
 
         const second = new THREE.Mesh(second_geometry, material);
 

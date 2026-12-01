@@ -495,8 +495,10 @@ export function buildStructure(Segments){
         map: texture_uv.fondo,
         normalMap: normal_texture_uv.fondo,
         normalScale: new THREE.Vector2(1, 1),
-        side: THREE.DoubleSide});
+        side: THREE.DoubleSide,
+    });
     const back = new THREE.Mesh(back_geometry,material_back);
+    back.receiveShadow = true;
 
     //LATERAL WALLS
     const walls_geometry = buildPlane(depth,height,depthSegments,heightSegments);
@@ -504,20 +506,27 @@ export function buildStructure(Segments){
         map: texture_uv.pared,
         normalMap: normal_texture_uv.pared,
         normalScale: new THREE.Vector2(1, 1),
-        side: THREE.DoubleSide});
+        side: THREE.DoubleSide,
+    });
     const wall1 = new THREE.Mesh(walls_geometry,material_walls);
     const wall2 = wall1.clone();
 
     wall1.rotateY(Math.PI/2);
     wall2.rotateY(Math.PI/2);
+
+    wall1.receiveShadow = true;
+    wall2.receiveShadow = true;
     
     //ROOF
     const roof_geometry = buildPlane(width,depth,widthSegments,depthSegments);
     const material_roof = new THREE.MeshStandardMaterial({
         map: texture_uv.techo,
-        side: THREE.DoubleSide});
+        side: THREE.DoubleSide,
+    });
     const roof = new THREE.Mesh(roof_geometry,material_roof);
     roof.rotateX(Math.PI/2);
+
+    roof.receiveShadow = true;
 
     //FLOOR
     const side_length = 3.2;
@@ -534,9 +543,10 @@ export function buildStructure(Segments){
         normalScale: new THREE.Vector2(0.5, 0.5),
         metalness: 0.7,
         roughness: 0.1,
-        envMapIntensity: 1.5  
+        envMapIntensity: 1.5,
         });
     const floor = new THREE.Mesh(floor_geometry,material_floor);
+    floor.receiveShadow = true;
     //floor.rotateX(-Math.PI/2);
 
     //EXTERIOR

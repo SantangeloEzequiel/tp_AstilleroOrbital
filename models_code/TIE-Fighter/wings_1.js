@@ -336,11 +336,14 @@ export function createTieWings(){
     const hexagon = buildHexagon(1,2,WIDTH,HEIGHT,SIDE_LENGTH);
     const material_hexagon = new THREE.MeshStandardMaterial({ 
         side: THREE.DoubleSide,
-        map: atlas_uv.PanelNegroGrande});
+        map: atlas_uv.PanelNegroGrande,
+    });
     const wing_hexagon = new THREE.Mesh(hexagon, material_hexagon);
+    wing_hexagon.receiveShadow = true;
+    wing_hexagon.castShadow = true;
 
     //wing_hexagon_border
-    const hexagon_border = buildHexagonBorders(HEIGHT,WIDTH,SIDE_LENGTH,FRAME_DIAMETER,16,36);
+    const hexagon_border = buildHexagonBorders(HEIGHT,WIDTH,SIDE_LENGTH,FRAME_DIAMETER,4,6);
 
    const material_border_base = new THREE.MeshStandardMaterial({
     color: 0x767982
@@ -366,17 +369,24 @@ export function createTieWings(){
     wing_hexagon_border.add(new THREE.Mesh(hexagon_border,material_border));
     
     //wing_triangules
-    const triangules = buildTriangulesToHexagonVertex(HEIGHT,WIDTH,SIDE_LENGTH,FRAME_DIAMETER,16,8);
+
+    const triangules = buildTriangulesToHexagonVertex(HEIGHT,WIDTH,SIDE_LENGTH,FRAME_DIAMETER,4,2);
     const wing_triangules = new THREE.Group();
 
-    wing_triangules.add(new THREE.Mesh(triangules,material_border_base));
-    wing_triangules.add(new THREE.Mesh(triangules,material_border));
+    const wing_triangules1_Mesh = new THREE.Mesh(triangules,material_border_base);
+    wing_triangules1_Mesh.receiveShadow=true;
+    const wing_triangules2_Mesh = new THREE.Mesh(triangules,material_border);
+    wing_triangules2_Mesh.receiveShadow=true;
+
+    wing_triangules.add(wing_triangules1_Mesh);
+    wing_triangules.add(wing_triangules2_Mesh);
+
 
     // wing_pylon
     const pylonSideLength = PYLONS_WIDTH - PYLONS_HEIGHT / Math.sqrt(3) * 0.5;
     const hexagon_pylon_front = buildHexagon(1, 2,PYLONS_WIDTH,PYLONS_HEIGHT,pylonSideLength);
     const hexagon_pylon_back = buildHexagon(1, 2,PYLONS_WIDTH,PYLONS_HEIGHT,pylonSideLength);
-    const hexagon_pylon_border = buildHexagonBorders(PYLONS_HEIGHT,PYLONS_WIDTH,pylonSideLength,FRAME_DIAMETER,16,24,2.5);
+    const hexagon_pylon_border = buildHexagonBorders(PYLONS_HEIGHT,PYLONS_WIDTH,pylonSideLength,FRAME_DIAMETER,2,6,2.5);
 
     const material_pylon_front = new THREE.MeshStandardMaterial({
         side: THREE.DoubleSide,
@@ -404,8 +414,12 @@ export function createTieWings(){
     });
 
     const pylon_front = new THREE.Mesh(hexagon_pylon_front, material_pylon_front);
+    pylon_front.receiveShadow = true;
     const pylon_back = new THREE.Mesh(hexagon_pylon_back, material_pylon_back);
+    pylon_back.receiveShadow = true;
     const pylon_border = new THREE.Mesh(hexagon_pylon_border,material_pylon_border);
+    pylon_border.castShadow = true;
+    pylon_border.receiveShadow = true;
     
     //GROUPING
     const wing = new THREE.Group;

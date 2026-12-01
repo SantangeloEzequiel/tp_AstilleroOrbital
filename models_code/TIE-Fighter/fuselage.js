@@ -125,27 +125,36 @@ function buildSemiSphere(radius,angle,radialSegments,heightSegments){
     )
 
     // UV circulares
-const uv = semi_sphere.attributes.uv;
+    const uv = semi_sphere.attributes.uv;
 
-for (let i = 0; i <= heightSegments; i++) {
-    const v = i / heightSegments;
+    for (let i = 0; i <= heightSegments; i++) {
+        const v = i / heightSegments;
 
-    for (let j = 0; j <= radialSegments; j++) {
-        const u = j / radialSegments;
-        const phi = u * 2 * Math.PI;
+        for (let j = 0; j <= radialSegments; j++) {
+            const u = j / radialSegments;
+            const phi = u * 2 * Math.PI;
 
-        const r = 0.5 * Math.sin(v * angle) / Math.sin(angle);
+            const r = 0.5 * Math.sin(v * angle) / Math.sin(angle);
 
-        const texV = 0.5 + r * Math.sin(phi);
-        const texU = 0.5 + r * Math.cos(phi);
+            const texV = 0.5 + r * Math.sin(phi);
+            const texU = 0.5 + r * Math.cos(phi);
 
-        const index = i * (radialSegments + 1) + j;
+            const index = i * (radialSegments + 1) + j;
 
-        uv.setXY(index, texV, texU);
+            uv.setXY(index, texV, texU);
+        }
     }
-}
 
-uv.needsUpdate = true;
+    uv.needsUpdate = true;
+
+    // CORRECCION DE NORMALES EN EL POLO
+    const normal = semi_sphere.attributes.normal;
+
+    for(let j = 0; j <= radialSegments; j++){
+        normal.setXYZ(j, 0, 0, 1);
+    }
+
+    normal.needsUpdate = true;
 
     return semi_sphere;
 }
@@ -162,7 +171,7 @@ export function createTieFuselage() {
 
     const extraLength = sphereLength / 2 - radius;
 
-    const sphere_flattened = buildSphereFlattened( radius, Math.PI / 3.5, 2, extraLength, DIAMETER_EXT, 64, 64);
+    const sphere_flattened = buildSphereFlattened( radius, Math.PI / 3.5, 2, extraLength, DIAMETER_EXT, 32, 32);
 
     const material_sphere = new THREE.MeshStandardMaterial({
         map: atlas_uv.panelFuselage,
@@ -172,9 +181,11 @@ export function createTieFuselage() {
         roughness: 1,
     });
     const fuselage_center = new THREE.Mesh(sphere_flattened, material_sphere);
+    fuselage_center.receiveShadow = true;
+    fuselage_center.castShadow = true;
     
     
-    const tube = buildTube(tubeLength, DIAMETER_EXT, 64, 64);
+    const tube = buildTube(tubeLength, DIAMETER_EXT, 6, 6);
     atlas_uv.panelBrazos.wrapT = THREE.RepeatWrapping            
     const material_tube = new THREE.MeshStandardMaterial({ 
         side : THREE.DoubleSide,
@@ -187,7 +198,10 @@ export function createTieFuselage() {
     
     const tube1 = new THREE.Mesh(tube, material_tube);
     const tube2 = new THREE.Mesh(tube, material_tube);
-    
+    tube1.castShadow = true;
+    tube2.castShadow = true;
+    tube1.receiveShadow = true;
+    tube2.receiveShadow = true;
     //GROUPING
 
     const fuselage = new THREE.Group;
@@ -203,7 +217,7 @@ export function createTieFuselage() {
     //Hasta aca el fuselaje sin cabina
 
     //Cabina
-    const semi_sphere = buildSemiSphere(DIAMETER_COCKPIT,Math.PI/2,64,64);
+    const semi_sphere = buildSemiSphere(DIAMETER_COCKPIT,Math.PI/2,32,8);
     const material_cockpit = new THREE.MeshStandardMaterial({
         map: atlas_uv.aroCabinaNegro,
 

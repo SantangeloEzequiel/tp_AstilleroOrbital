@@ -64,6 +64,9 @@ function setupThreeJs() {
 	container = document.getElementById('container3D');
 
 	renderer = new THREE.WebGLRenderer();
+	renderer.shadowMap.enabled = true;
+	renderer.shadowMap.type = THREE.PCFShadowMap;
+
 	scene = new THREE.Scene();
 
 	container.appendChild(renderer.domElement);
@@ -135,6 +138,15 @@ function animate() {
 		}
 	}
 	renderer.render(scene, cameras[activeCamera]);
+	setInterval(() => {
+    console.table({
+        DrawCalls: renderer.info.render.calls,
+        Triangulos: renderer.info.render.triangles,
+        Geometrias: renderer.info.memory.geometries,
+        Texturas: renderer.info.memory.textures
+    });
+	console.log("FPS:", Math.round(1 / delta));
+}, 20000);
 }
 
 //--------------------
@@ -146,6 +158,15 @@ sceneManager = new SceneManager(scene,cameras);
 animateScene = new AnimateScene(scene,cameras);
 createMenu();
 animate();
+analyzeTriangles(scene);
+
+/*
+const object = scene.getObjectById(20);
+
+object.material = new THREE.MeshBasicMaterial({
+    color: 0xff0000,
+    side: THREE.DoubleSide
+});*/
 
 //---------------------------------------------------------------------------
 //								MENU
@@ -276,11 +297,42 @@ function createMenu() {
 	//--------------------------------------
 
 	const lightWindow = gui.addFolder('Ilumination');
-	lightWindow.add({ intensity: 0.5 }, 'intensity', 0, 10, 0.1)
+	lightWindow.add({ intensity: 0.3 }, 'intensity', 0, 10, 0.1)
     .name('Ambient Light')
     .onChange((value) => {
 		console.log(value);
         sceneManager.changeIlumination(value);
     });
 
+}
+
+
+//ANALISIS TRIANGULOS IA
+
+function analyzeTriangles(scene){
+
+    const objects = [];
+
+    scene.traverse((object) => {
+
+        if(object.isMesh){
+
+            const geometry = object.geometry;
+
+            const triangles = geometry.index
+                ? geometry.index.count / 3
+                : geometry.attributes.position.count / 3;
+
+            objects.push({
+                name: object.name || "Sin nombre",
+                parent: object.parent?.name || "Sin nombre",
+                id: object.id,
+                triangles: triangles
+            });
+        }
+    });
+
+    objects.sort((a,b) => b.triangles - a.triangles);
+
+    console.table(objects.slice(0, 20));
 }

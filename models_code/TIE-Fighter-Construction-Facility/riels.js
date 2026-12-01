@@ -117,6 +117,7 @@ export function buildRiels(Segments){
         metalness:1,
         side: THREE.DoubleSide});
     const riel_unit = new THREE.Mesh(riel_geometry,material_riel);
+    riel_unit.castShadow=true;
     riel_unit.scale.x = 2;
 
     

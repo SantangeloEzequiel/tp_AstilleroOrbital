@@ -52,7 +52,7 @@ export class AnimateScene {
         
         //DOOR
         const door_depth = side_length;
-        const door_geometry = buildBox(door_depth,0.1,door_depth,100,100);
+        const door_geometry = buildBox(door_depth,0.1,door_depth,1,1);
 
         const doorTexture = texture_uv.piso.clone();
         const doorTextureNormal = normal_texture_uv.piso.clone();
@@ -71,7 +71,7 @@ export class AnimateScene {
         door.translateY(-0.1);
 
         //CONTAINER
-        const container_geometry = buildBoxWithoutRoof(side_length,HANGAR_measures.TOTAL_HEIGHT/2,side_length,120,120);
+        const container_geometry = buildBoxWithoutRoof(side_length,HANGAR_measures.TOTAL_HEIGHT/2,side_length,1,1);
         const container_material = new THREE.MeshStandardMaterial({
             map: texture_uv.pared,
             side: THREE.DoubleSide
@@ -80,7 +80,7 @@ export class AnimateScene {
         container.translateY(-HANGAR_measures.TOTAL_HEIGHT/4 - 0.001);
 
         //PISTON
-        const piston_geometry = buildBox(side_length/2,0.1,side_length/2,120,120);
+        const piston_geometry = buildBox(side_length/2,0.1,side_length/2,1,1);
         const piston_material = new THREE.MeshStandardMaterial({
             map:texture_uv.pared,
             side: THREE.DoubleSide
@@ -143,7 +143,7 @@ export class AnimateScene {
         
         //RIEL GRUA
         const rail_radius = 0.1;
-        const rail_geometry = buildCilinder(rail_radius,side_length,60,60);
+        const rail_geometry = buildCilinder(rail_radius,side_length,60,1);
 
         const rail_material = new THREE.MeshStandardMaterial({
             metalness: 1,
@@ -596,7 +596,7 @@ animate(delta) {
         this_animation_time = 2;
         if((time = stepTime(total_animation_time, this_animation_time)) > 0){
             const speed = (Math.PI) / this_animation_time;
-            first_axis.rotateZ(-speed/2 * time + speed/140 * time);
+            first_axis.rotateZ(-speed/2 * time);
             second_axis.rotateZ(speed/2 * time);
         }
         total_animation_time+=this_animation_time;
@@ -608,7 +608,7 @@ animate(delta) {
         this_animation_time = 1;
         if((time = stepTime(total_animation_time, this_animation_time)) > 0){
             const speed = (Math.PI) / this_animation_time;
-            wrist.rotateY(-speed/2 * time);
+            wrist.rotateY(-(speed/2 * time + speed/64 * time));
         }
         total_animation_time+=this_animation_time;
 
@@ -620,6 +620,8 @@ animate(delta) {
         if((time = stepTime(total_animation_time, this_animation_time)) > 0){
             const speed = (Math.PI) / this_animation_time;
             base_top.rotateY(-speed/60 * time);
+            //this.wings[1].translateY(0.15 / this_animation_time * time);
+            this.wings[1].translateX(- 0.1 / this_animation_time * time);
         }
         total_animation_time+=this_animation_time;
 
