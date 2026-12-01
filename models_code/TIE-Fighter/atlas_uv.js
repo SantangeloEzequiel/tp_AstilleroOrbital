@@ -39,6 +39,13 @@ import pylonAdentroUrl
 
 import pylonAdelanteUrl
     from './texturas/pylon_adelante.png'    
+
+import panelControlsVerticalUrl
+    from './texturas/ControlsVertical.png';
+
+import panelControlsHorizontalUrl
+    from './texturas/ControlsHorizontal.png';    
+
 // ==========================================
 // TEXTURE LOADER
 // ==========================================
@@ -117,3 +124,8 @@ export const pylonInterior =
 
 export const pylonExterior =
     loadTexture(pylonAdelanteUrl);    
+
+export const ControlsVertical =
+    loadTexture(panelControlsVerticalUrl);
+export const ControlsHorizontal =
+    loadTexture(panelControlsHorizontalUrl);              

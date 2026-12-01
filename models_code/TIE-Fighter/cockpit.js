@@ -180,7 +180,7 @@ export function createTieCockpit() {
     const glass = new THREE.Mesh(sphere,material_glass);
 
     //WINDOW FRAME
-    const window_frame_geometry = buildWindowFrameGeometry(DIAMETER_COCKPIT,3/4,3/4,FRAME_WIDTH,32,32);
+    const window_frame_geometry = buildWindowFrameGeometry(DIAMETER_COCKPIT *1.1,3/4,3/4,FRAME_WIDTH,32,32);
     const material_window_frame = new THREE.MeshStandardMaterial({ 
     color: 0x303236,
     metalness: 0.75,
@@ -190,11 +190,90 @@ export function createTieCockpit() {
     const window_frame = new THREE.Mesh(window_frame_geometry,material_window_frame);
         
     //CONTROLS
+    const controls = buildControls(DIAMETER_COCKPIT);
+
+    controls.position.set(
+        0,
+        -DIAMETER_COCKPIT * 0.27,
+        DIAMETER_COCKPIT * 0.35
+    );
 
     //GRPUPING
     const cockpit = new THREE.Group();
     cockpit.add(glass);
     cockpit.add(window_frame);
+    cockpit.add(controls);
 
     return cockpit;
+}
+
+
+
+//********************* */
+// CONTROLS
+//********************* */
+
+function buildControlPlane(width, height, widthSegments, heightSegments) {
+
+    const geometry = new ParametricGeometry(
+        function(u, v, target) {
+
+            const x = (u - 0.5) * width;
+            const y = (v - 0.5) * height;
+
+            target.set(x, y, 0);
+
+        }, widthSegments, heightSegments
+    );
+
+    return geometry;
+}
+
+function buildControls(diameter) {
+
+    const controls = new THREE.Group();
+    controls.name = "controls";
+
+    const width = diameter * 1.1;
+    const height = diameter * 0.20;
+
+    const verticalWidth = diameter * 0.28;
+    const verticalHeight = diameter * 0.30;
+
+    // HORIZONTAL
+    const horizontal_geometry = buildControlPlane(
+        width, height, 1, 1
+    );
+
+    const horizontal_material = new THREE.MeshBasicMaterial({
+        map: atlas_uv.ControlsHorizontal,
+        side: THREE.DoubleSide
+    });
+
+    const horizontal = new THREE.Mesh(
+        horizontal_geometry,
+        horizontal_material
+    );
+
+    // VERTICAL
+    const vertical_geometry = buildControlPlane(
+        verticalWidth, verticalHeight, 1, 1
+    );
+
+    const vertical_material = new THREE.MeshBasicMaterial({
+        map: atlas_uv.ControlsVertical,
+        side: THREE.DoubleSide
+    });
+
+    const vertical = new THREE.Mesh(
+        vertical_geometry,
+        vertical_material
+    );
+
+    vertical.position.y = -(height + verticalHeight) / 2;
+
+    controls.add(horizontal);
+    controls.add(vertical);
+
+    return controls;
 }

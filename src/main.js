@@ -146,7 +146,7 @@ function animate() {
         Texturas: renderer.info.memory.textures
     });
 	console.log("FPS:", Math.round(1 / delta));
-}, 20000);
+}, 2000000);
 }
 
 //--------------------

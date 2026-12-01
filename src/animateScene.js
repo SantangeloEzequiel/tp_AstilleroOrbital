@@ -102,8 +102,12 @@ export class AnimateScene {
         cockpit.add(this.cameras[CAMERA.COCKPIT]);
         this.fuselage[0].add(cockpit);
 
+        cockpit.position.y = -(TIE_measures.COCKPIT_DIAMETER - TIE_measures.ENGINES_DEPTH)/2 ;
+        cockpit.scale.y = -1;
+        this.cameras[CAMERA.COCKPIT].scale.y=-1;
+        //cockpit.rotateY = - Math.PI;
         //CAMARA
-        this.cameras[CAMERA.COCKPIT].position.set(0, 0, 0);
+        this.cameras[CAMERA.COCKPIT].position.set(0, 0, -(TIE_measures.COCKPIT_DIAMETER - TIE_measures.ENGINES_DEPTH) / 2);
         this.cameras[CAMERA.COCKPIT].rotation.set(Math.PI, 0, 0);
         
 
@@ -748,9 +752,12 @@ animate(delta) {
             ship.position.set(-this.side_length , TIE_measures.TOTAL_HEIGHT/2 + TIE_measures.WINGS_FRAME_DIAMETER, 0);
             ship.rotation.set(0,Math.PI,0);
 
+            
             ship.add(this.cameras[CAMERA.COCKPIT]);
             this.cameras[CAMERA.COCKPIT].position.set(0, 0, 0);
             this.cameras[CAMERA.COCKPIT].rotation.set(0, 0, 0);
+
+            this.cameras[CAMERA.COCKPIT].scale.set(1, 1, 1);
 
             this.scene.add(ship);
            return true;
