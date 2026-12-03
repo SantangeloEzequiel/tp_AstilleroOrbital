@@ -185,7 +185,7 @@ export function createTieFuselage() {
     fuselage_center.castShadow = true;
     
     
-    const tube = buildTube(tubeLength, DIAMETER_EXT, 6, 6);
+    const tube = buildTube(tubeLength, DIAMETER_EXT, 12, 12);
     atlas_uv.panelBrazos.wrapT = THREE.RepeatWrapping            
     const material_tube = new THREE.MeshStandardMaterial({ 
         side : THREE.DoubleSide,

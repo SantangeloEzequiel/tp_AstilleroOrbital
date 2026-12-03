@@ -576,6 +576,19 @@ export function buildStructure(Segments){
         side: THREE.DoubleSide});
     const door = new THREE.Mesh(door_geometry,material_door);
 
+    //DOOR GLASS
+    const glass_geometry = buildOctogonalPlane(width * scaleInternWidth,proportion_exterior_heigth * height * scaleInternHeight,measures.DOOR_PROPORTION_OCTAGON_FRAME, 8);    
+    const material_glass = new THREE.MeshBasicMaterial({
+        color: 0x3399ff,
+        transparent: true,
+        opacity: 0.05,
+        side: THREE.DoubleSide,
+        depthWrite: false
+    });
+    const glass = new THREE.Mesh(glass_geometry, material_glass);
+
+
+
     //GROUPING
     const structure = new THREE.Group();
     structure.add(back);
@@ -585,7 +598,8 @@ export function buildStructure(Segments){
     structure.add(floor);
     structure.add(exterior);
     structure.add(frame_door);
-    structure.add(door)
+    structure.add(door);
+    door.add(glass);
 
     back.position.z  = -depth/2;
     wall1.position.x = -width/2;

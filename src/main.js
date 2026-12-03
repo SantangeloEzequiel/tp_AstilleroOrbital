@@ -2,7 +2,9 @@ import * as THREE from 'three';
 
 import * as dat from 'dat.gui';
 
-
+//medidas
+import * as HANGAR_measures from '../models_code/TIE-Fighter-Construction-Facility/blueprints/measures.js';
+import * as TIE_measures from '../models_code/TIE-Fighter/blueprints/measures.js';
 
 import { SceneManager } from './sceneManager.js';
 import { AnimateScene } from './animateScene.js';
@@ -12,12 +14,6 @@ const params = {
     camaraActual: 'ORBITAL',
 	wingVariants: 'GENERIC',
 	engineVariants: 'NONE'
-	/*
-    posicionSobreRecorrido: 0,
-    anguloCabina: 0,
-    anguloBrazo: 0,
-    anguloAntebrazo: 0,
-    anguloPala: 0*/
 };
 
 //defino las camaras
@@ -29,6 +25,7 @@ let activeCamera= CAMERA.ORBITAL;
 
 //controles
 let controls_orbital;
+let controls_orbital_ship;
 const keys = {
     w: false,
     a: false,
@@ -37,7 +34,11 @@ const keys = {
 	e: false,
 	q: false,
 	' ': false,
-	control: false
+	x: false,
+	arrowup: false,
+    arrowdown: false,
+    arrowleft: false,
+    arrowright: false
 };
 window.addEventListener('keydown', (event) => {
     const key = event.key.toLowerCase();
@@ -47,10 +48,6 @@ window.addEventListener('keyup', (event) => {
     const key = event.key.toLowerCase();
     if (key in keys) keys[key] = false;
 });
-
-//Variantes
-let wing1,wing2,wing3;
-let engine0,engine1,engine2;
 
 
 //scene
@@ -73,15 +70,25 @@ function setupThreeJs() {
 	
 	//Creo las camaras
 	for (let i in CAMERA) {
-    	cameras[CAMERA[i]] = new THREE.PerspectiveCamera(75,window.innerWidth / window.innerHeight,0.1,1000);
+    	cameras[CAMERA[i]] = new THREE.PerspectiveCamera(75,window.innerWidth / window.innerHeight,0.1,1100);
 	}
-	//Camara orbital
+	//Camara orbital general
 	controls_orbital = new OrbitControls(cameras[CAMERA.ORBITAL], renderer.domElement);
 	cameras[CAMERA.ORBITAL].position.set(1, 2, -4);
 
 	controls_orbital.target.set(0, 0, 0);
 	controls_orbital.enableDamping = false;
-	
+
+	//Camara orbital nave
+	controls_orbital_ship = new OrbitControls(cameras[CAMERA.ORBITAL_NAVE], renderer.domElement);
+	cameras[CAMERA.ORBITAL_NAVE].position.set(1, 2, -4);
+
+	controls_orbital_ship.target.set(0, 0, 0);
+	controls_orbital_ship.enableDamping = false;
+
+	// Camara persona
+	cameras[CAMERA.PERSONA].position.set(0, 1.7, 4);
+	cameras[CAMERA.PERSONA].rotation.order = 'YXZ';
 
 	window.addEventListener('resize', onResize);
 	onResize();
@@ -136,6 +143,22 @@ function animate() {
 			controls_orbital.update();
 			break;
 		}
+		case 'ORBITAL_NAVE':{
+			sceneManager.moveShip(keys);
+	        const ship = scene.getObjectByName("ship");		
+	        if (ship) {
+	            const position = ship.getWorldPosition(new THREE.Vector3());
+	            const displacement = position.clone().sub(controls_orbital_ship.target);
+	            cameras[CAMERA.ORBITAL_NAVE].position.add(displacement);
+	            controls_orbital_ship.target.copy(position);
+	            controls_orbital_ship.update();
+			}
+			break;
+		}
+		case 'PERSONA': {
+	    	movePerson(keys, delta);
+	    	break;
+	}
 	}
 	renderer.render(scene, cameras[activeCamera]);
 	setInterval(() => {
@@ -177,7 +200,7 @@ function createMenu() {
 
 
 	//CAMARAS
-    gui.add(params, 'camaraActual', ['ORBITAL', 'COCKPIT','HANGAR'])
+    gui.add(params, 'camaraActual', ['ORBITAL', 'COCKPIT','HANGAR','GRUA','ORBITAL_NAVE','PERSONA'])
         .name('Camera')
         .onChange((value) => {
 
@@ -238,8 +261,8 @@ function createMenu() {
 	    '1x': 1,
 	    '2x': 2,
 	    '4x': 4,
-		'8x': 8,
-		'16x': 8,
+		'16x': 16,
+		'complete': 10000,
 	})
 	.name('Velocidad')
 	.onChange((value) => {
@@ -335,4 +358,55 @@ function analyzeTriangles(scene){
     objects.sort((a,b) => b.triangles - a.triangles);
 
     console.table(objects.slice(0, 20));
+}
+
+//------------------------
+//    MOVE PERSON
+//------------------------
+
+function movePerson(keys, delta) {
+
+    const camera = cameras[CAMERA.PERSONA];
+
+    const speed = 2 * delta;
+    const rotation_speed = 1.5 * delta;
+
+    // Rotacion horizontal
+    if (keys.arrowleft) camera.rotation.y += rotation_speed;
+    if (keys.arrowright) camera.rotation.y -= rotation_speed;
+
+    // Rotacion vertical
+    if (keys.arrowup) camera.rotation.x += rotation_speed;
+    if (keys.arrowdown) camera.rotation.x -= rotation_speed;
+
+    camera.rotation.x = THREE.MathUtils.clamp(camera.rotation.x,-Math.PI / 2 + 0.01, Math.PI / 2 - 0.01);
+
+    // Direccion horizontal de movimiento
+    const angle = camera.rotation.y;
+
+    if (keys.w) {
+        camera.position.x -= Math.sin(angle) * speed;
+        camera.position.z -= Math.cos(angle) * speed;
+    }
+
+    if (keys.s) {
+        camera.position.x += Math.sin(angle) * speed;
+        camera.position.z += Math.cos(angle) * speed;
+    }
+
+    if (keys.a) {
+        camera.position.x -= Math.cos(angle) * speed;
+        camera.position.z += Math.sin(angle) * speed;
+    }
+
+    if (keys.d) {
+        camera.position.x += Math.cos(angle) * speed;
+        camera.position.z -= Math.sin(angle) * speed;
+    }
+
+    // LIMITES DEL HANGAR
+	const margen = 1;
+    camera.position.x = THREE.MathUtils.clamp(camera.position.x,-HANGAR_measures.TOTAL_WIDTH / 2 + margen, HANGAR_measures.TOTAL_WIDTH / 2 - margen);
+	camera.position.z = THREE.MathUtils.clamp(camera.position.z,-HANGAR_measures.TOTAL_DEPTH / 2 + margen, HANGAR_measures.TOTAL_DEPTH / 2 - margen);
+
 }

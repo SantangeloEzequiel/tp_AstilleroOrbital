@@ -104,6 +104,7 @@ export class AnimateScene {
 
         cockpit.position.y = -(TIE_measures.COCKPIT_DIAMETER - TIE_measures.ENGINES_DEPTH)/2 ;
         cockpit.scale.y = -1;
+        this.fuselage[0].name = "ship";
         this.cameras[CAMERA.COCKPIT].scale.y=-1;
         //cockpit.rotateY = - Math.PI;
         //CAMARA
@@ -144,6 +145,14 @@ export class AnimateScene {
         first_axis.rotateZ(-Math.PI/2.5);
         second_axis.rotateZ(-Math.PI/2);
         wrist.rotateY(Math.PI/2)
+
+        // CAMARA GRUA
+        const camera_grua = this.cameras[CAMERA.GRUA];
+
+        wrist.add(camera_grua);
+
+        camera_grua.position.set(0, -0.4, -0.7);
+        camera_grua.rotation.set(-Math.PI / 6, -Math.PI, 0);
         
         //RIEL GRUA
         const rail_radius = 0.1;
@@ -212,7 +221,7 @@ animate(delta) {
         const second_axis = this.grua.getObjectByName("second_axis");
         const third_axis = this.grua.getObjectByName("third_axis");
         const wrist = this.grua.getObjectByName("wrist");
-        const hand = this.grua.getObjectByName("hand")
+        const hand = this.grua.getObjectByName("hand");
 
         //TIMER
         const previous_time = this.elapsed_time;

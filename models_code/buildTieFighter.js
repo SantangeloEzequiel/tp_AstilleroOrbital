@@ -65,7 +65,7 @@ export function buildShip(wingVariant,engineVariant){
 
 	if (ship1_engine !== null) {
 		ship1_fuselage.add(ship1_engine);
-		ship1_engine.position.y = (measures.COCKPIT_DIAMETER + measures.FUSELAGE_DIAMETER_CENTER) / 2 + measures.ENGINES_DEPTHs * 0.65;
+		ship1_engine.position.y = (measures.COCKPIT_DIAMETER + measures.FUSELAGE_DIAMETER_CENTER) / 2 + measures.ENGINES_DEPTH * 2;
 		ship1_engine.rotateX(-Math.PI / 2);
 	}
 

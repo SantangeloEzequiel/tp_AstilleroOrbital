@@ -87,7 +87,7 @@ export function createTieEngines(){
     const plane_ring_geometry = buildPlaneRingGeometry(EXTERIOR_DIAMETER/2,CENTER_DIAMETER/2,DEPTH,120,120);
     const material_border = new THREE.MeshStandardMaterial({
         side: THREE.DoubleSide,
-        map: atlas_uv.barrasEstructura
+        color: 0x111111,
     });
 
     const engine_border = new THREE.Mesh(plane_ring_geometry, material_border);
@@ -96,8 +96,7 @@ export function createTieEngines(){
     const engine_center_geometry = buildEngineCenterGeometry(CENTER_DIAMETER/2,HEXAGON_DIAMETER/2,120,120);
     const material_center = new THREE.MeshStandardMaterial({
         side: THREE.DoubleSide,
-        //map: atlas_uv.piezasRojas
-        color: 0x777777,
+        color: 0x111111,
     });
     const engine_center = new THREE.Mesh(engine_center_geometry, material_center);
 
@@ -105,7 +104,7 @@ export function createTieEngines(){
     const circle_geometry = buildCircleGeometry((EXTERIOR_DIAMETER/2)/2,120,120);
     const material_base = new THREE.MeshStandardMaterial({
         side: THREE.DoubleSide,
-        map: atlas_uv.panelNegro
+        color: 0x111111,
     });
     const engine_base = new THREE.Mesh(circle_geometry,material_base);
 

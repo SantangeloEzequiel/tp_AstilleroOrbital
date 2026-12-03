@@ -43,6 +43,7 @@ export class SceneManager {
 		this.cameras[CAMERA.HANGAR].position.set(0,HANGAR_measures.TOTAL_HEIGHT/2,-HANGAR_measures.TOTAL_DEPTH/2);
 		this.cameras[CAMERA.HANGAR].rotateY(Math.PI);
 
+
 		// SCRIPT
 
 		//FONDO 
@@ -116,7 +117,7 @@ export class SceneManager {
 			if (keys.e) ship.rotateZ(-(2*Math.PI*rotation_speed));
 			if (keys.q) ship.rotateZ((2*Math.PI*rotation_speed));
 			if (keys[' ']) ship.rotateX((2*Math.PI*rotation_speed));
-			if (keys['control']) ship.rotateX(-(2*Math.PI*rotation_speed));
+			if (keys['x']) ship.rotateX(-(2*Math.PI*rotation_speed));
 		}
 	}
 
