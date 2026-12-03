@@ -17,7 +17,7 @@ import panelNegroUrl
 
     
 import panelNegroGrandeUrl
-    from './texturas/PanelNegroGrande.png';
+    from './texturas/panelNegroGrande.png';
 
     
 import panelCabinaUrl
