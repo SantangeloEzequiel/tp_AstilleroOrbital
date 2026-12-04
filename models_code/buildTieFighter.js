@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { createTieWings as createTieWings_1 } from '../models_code/TIE-Fighter/wings_1.js';
 import { createTieWings as createTieWings_2 } from '../models_code/TIE-Fighter/wings_2.js';
 import { createTieWings as createTieWings_3 } from '../models_code/TIE-Fighter/wings_3.js';
+import { createTieWings as createTieWings_4 } from '../models_code/TIE-Fighter/wings_4.js';
+
 import { createTieFuselage, DIAMETER_CENTER } from '../models_code/TIE-Fighter/fuselage.js';
 import { createTieEngines as createTieEngines_1} from '../models_code/TIE-Fighter/engines_1.js';
 import { createTieEngines as createTieEngines_2} from '../models_code/TIE-Fighter/engines_2.js';
@@ -37,6 +39,13 @@ export function buildShip(wingVariant,engineVariant){
 			ship1_wings2 = createTieWings_3();
 			wingOffset = (measures.FUSELAGE_LENGTH - measures.WINGS_DEPTH + measures.WINGS_FRAME_DIAMETER)/2;
 			ship1_wings2.scale.set(-1,1,1);
+			break;
+		}
+		case 4 : {
+			ship1_wings1 = createTieWings_4();
+			ship1_wings2 = createTieWings_4();
+			wingOffset = (measures.FUSELAGE_LENGTH  + measures.WINGS_FRAME_DIAMETER)/2;
+			ship1_wings2.scale.set(1,1,1);
 			break;
 		}
 	}

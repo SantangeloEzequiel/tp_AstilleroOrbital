@@ -213,7 +213,7 @@ function createMenu() {
         });
 	
 	//ALAS
-	gui.add(params, 'wingVariants', ['GENERIC', 'BOMBER' , 'ESPECIAL'])
+	gui.add(params, 'wingVariants', ['GENERIC', 'BOMBER' , 'ESPECIAL','EXTRA'])
         .name('Wings Variants')
         .onChange((value) => {
 			switch(value){
@@ -222,7 +222,9 @@ function createMenu() {
 				case 'BOMBER': sceneManager.changeWing(2);
 					break;
 				case 'ESPECIAL': sceneManager.changeWing(3);
-					break;					
+					break;
+				case 'EXTRA': sceneManager.changeWing(4);
+					break;									
 			}
             
         });
