@@ -108,6 +108,7 @@ function onResize() {
 import { Timer } from 'three/addons/misc/Timer.js';
 const timer = new Timer();
 
+
 function animate() {
 	requestAnimationFrame(animate);
 	sceneManager.animate();
@@ -213,21 +214,36 @@ function createMenu() {
         });
 	
 	//ALAS
-	gui.add(params, 'wingVariants', ['GENERIC', 'BOMBER' , 'ESPECIAL','EXTRA'])
-        .name('Wings Variants')
-        .onChange((value) => {
-			switch(value){
-				case 'GENERIC': sceneManager.changeWing(1);
-					break;
-				case 'BOMBER': sceneManager.changeWing(2);
-					break;
-				case 'ESPECIAL': sceneManager.changeWing(3);
-					break;
-				case 'EXTRA': sceneManager.changeWing(4);
-					break;									
-			}
-            
-        });
+	gui.add(params,'wingVariants',['GENERIC','BOMBER','ESPECIAL','EXTRA'])
+	    .name('Wings Variants')
+	    .onChange((value) => {
+
+	        let wingVariant;
+
+	        switch(value){
+	            case 'GENERIC':
+	                wingVariant = 1;
+	                break;
+	            case 'BOMBER':
+	                wingVariant = 2;
+	                break;
+	            case 'ESPECIAL':
+	                wingVariant = 3;
+	                break;
+				case 'EXTRA':
+	                wingVariant = 4;
+	                break;
+	        }
+
+	        sceneManager.changeWing(wingVariant);
+
+	        if(isAnimationDone == false){
+
+	            animateScene.removeAnimation();
+
+	            animateScene = new AnimateScene(scene,cameras,wingVariant);
+	        }
+	    });
 
 	//PROPULSORES	
 	gui.add(params, 'engineVariants', ['NONE', 'HEXAGONAL' ,'CIRCULAR'])

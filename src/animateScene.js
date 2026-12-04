@@ -14,6 +14,7 @@ import {buildRielsSupport} from '../models_code/TIE-Fighter-Construction-Facilit
 import { createTieWings as createTieWings_1 } from '../models_code/TIE-Fighter/wings_1.js';
 import { createTieWings as createTieWings_2 } from '../models_code/TIE-Fighter/wings_2.js';
 import { createTieWings as createTieWings_3 } from '../models_code/TIE-Fighter/wings_3.js';
+import { createTieWings as createTieWings_4 } from '../models_code/TIE-Fighter/wings_4.js';
 import { createTieFuselage, DIAMETER_CENTER } from '../models_code/TIE-Fighter/fuselage.js';
 import { createTieEngines as createTieEngines_1} from '../models_code/TIE-Fighter/engines_1.js';
 import { createTieEngines as createTieEngines_2} from '../models_code/TIE-Fighter/engines_2.js';
@@ -38,9 +39,10 @@ import { CAMERA } from './cameras.js';
 
 
 export class AnimateScene {
-    constructor(scene, cameras) {
+    constructor(scene, cameras, wingVariant = 1) {
         this.scene = scene;
         this.cameras = cameras;
+        this.wingVariant = wingVariant;
 
         //timers
         this.elapsed_time=0;
@@ -90,8 +92,8 @@ export class AnimateScene {
 
         //WINGS
         this.wings = [];
-        this.wings.push(model_createTieWing_1(side_length*2));
-        this.wings.push(model_createTieWing_1(side_length*2));
+        this.wings.push(model_createTieWing(side_length*2,wingVariant));
+        this.wings.push(model_createTieWing(side_length*2,wingVariant));
         
 
         //FUSELAGE
@@ -205,6 +207,11 @@ export class AnimateScene {
         this.door_wings = plataform_wings.children[0];
         this.door_grua = plataform_grua.children[0];
         this.grua = GRUA;
+        this.plataforms = [
+            plataform_fuselage,
+            plataform_wings,
+            plataform_grua
+        ];
 
         //constantes de calculo
         this.ala_agarrada = false;
@@ -756,7 +763,7 @@ animate(delta) {
             this.scene.remove(this.wings[0]);
             this.scene.remove(this.wings[1]);
             
-            const ship = buildShip(1,0);
+            const ship = buildShip(this.wingVariant,0);
             ship.name = "ship";
             ship.position.set(-this.side_length , TIE_measures.TOTAL_HEIGHT/2 + TIE_measures.WINGS_FRAME_DIAMETER, 0);
             ship.rotation.set(0,Math.PI,0);
@@ -775,15 +782,60 @@ animate(delta) {
         return false;
         
     }
+
+    removeAnimation(){
+
+    this.wings[0].removeFromParent();
+    this.wings[1].removeFromParent();
+
+    this.fuselage[0].removeFromParent();
+
+    this.grua.removeFromParent();
+    this.piston.removeFromParent();
+
+    for(let i=0; i<this.plataforms.length; i++){
+        this.plataforms[i].removeFromParent();
+    }
+    }
+
 }
 
 //MODELS
-function model_createTieWing_1(x){
-    const wing = createTieWings_1()
-    wing.rotateX(-Math.PI/2)
-    wing.translateZ( - TIE_measures.WINGS_FRAME_DIAMETER - 0.5);
+function model_createTieWing(x,wingVariant){
+
+    let model;
+
+    switch(wingVariant){
+        case 1:
+            model = createTieWings_1();
+            break;
+        case 2:
+            model = createTieWings_2();
+            break;
+        case 3:
+            model = createTieWings_3();
+            break;
+        case 4:
+            model = createTieWings_4();
+            break;
+    }
+
+    let wing = model;
+
+    //Igualo los ejes locales a los de la variante 1
+    if(wingVariant != 1){
+
+        wing = new THREE.Group();
+        wing.rotateY(-Math.PI/2);
+        wing.attach(model);
+    }
+
+    //Transformaciones originales
+    wing.rotateX(-Math.PI/2);
+    wing.translateZ(-TIE_measures.WINGS_FRAME_DIAMETER-0.5);
     wing.translateY(x);
-    return wing
+
+    return wing;
 }
 
 function model_fusesalge(){
